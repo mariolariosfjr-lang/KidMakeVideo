@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KidMakeVideo</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codejar@3.7.0/codejar.css">
+
+<style>
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#dff6ff;
+overflow:hidden;
+}
+
+header{
+background:#00a8e8;
+color:white;
+padding:18px;
+text-align:center;
+font-size:34px;
+font-weight:bold;
+}
+
+#container{
+display:flex;
+height:calc(100vh - 72px);
+}
+
+#left{
+width:420px;
+background:white;
+padding:15px;
+box-sizing:border-box;
+border-right:5px solid #90e0ef;
+overflow:auto;
+}
+
+#right{
+flex:1;
+display:flex;
+justify-content:center;
+align-items:center;
+background:#caf0f8;
+}
+
+#editor{
+height:420px;
+background:#0f172a;
+color:#00ff88;
+padding:15px;
+border-radius:16px;
+overflow:auto;
+font-family:monospace;
+font-size:16px;
+white-space:pre;
+outline:none;
+}
+
+button{
+width:100%;
+margin-top:12px;
+padding:15px;
+font-size:20px;
+font-weight:bold;
+border:none;
+border-radius:14px;
+cursor:pointer;
+background:#00b4d8;
+color:white;
+}
+
+button:hover{
+background:#0077b6;
+}
+
+canvas{
+background:white;
+border:6px solid #0077b6;
+border-radius:20px;
+}
+
+#console{
+margin-top:10px;
+background:#111;
+color:#00ff88;
+padding:10px;
+border-radius:10px;
+height:100px;
+overflow:auto;
+font-family:monospace;
+}
+
+#help{
+margin-top:15px;
+background:#e0fbfc;
+padding:12px;
+border-radius:12px;
+line-height:1.7;
+}
+</style>
+</head>
+<body>
+
+<header>
+KidMakeVideo — JavaScript Studio
+</header>
+
+<div id="container">
+
+<div id="left">
+
+<h2>Script Your Video</h2>
+
+<div id="editor" contenteditable="true">
+const player = "Robot"
+
+let x = 100
+
+setBackground("skyblue")
+
+createCircle("orange",x,200,50)
+
+sayText(player + " is running!",120,80,30,"blue")
+
+function run(){
+
+x = x + 50
+
+moveCircle(x,200)
+
+}
+
+run()
+run()
+</div>
+
+<button onclick="runCode()">
+▶ Run Video
+</button>
+
+<div id="console"></div>
+
+<div id="help">
+<b>Learn JavaScript:</b><br>
+const = value that stays the same<br>
+let = value that can change<br>
+function() = reusable action<br><br>
+
+<b>Commands:</b><br>
+setBackground("blue")<br>
+createCircle("red",100,100,50)<br>
+moveCircle(300,200)<br>
+sayText("HELLO",100,50,30,"blue")
+</div>
+
+</div>
+
+<div id="right">
+<canvas id="canvas" width="900" height="500"></canvas>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/codejar@3.7.0/codejar.min.js"></script>
+
+<script>
+const editor = document.getElementById("editor")
+const jar = CodeJar(editor)
+
+const canvas = document.getElementById("canvas")
+const ctx = canvas.getContext("2d")
+
+let currentCircle = {
+x:100,
+y:100,
+r:50,
+color:"red"
+}
+
+function log(message){
+const consoleBox = document.getElementById("console")
+consoleBox.innerHTML += message + "<br>"
+consoleBox.scrollTop = consoleBox.scrollHeight
+}
+
+function clearConsole(){
+document.getElementById("console").innerHTML = ""
+}
+
+function setBackground(color){
+ctx.fillStyle = color
+ctx.fillRect(0,0,canvas.width,canvas.height)
+}
+
+function createCircle(color,x,y,r){
+currentCircle.color = color
+currentCircle.x = x
+currentCircle.y = y
+currentCircle.r = r
+
+ctx.fillStyle = color
+ctx.beginPath()
+ctx.arc(x,y,r,0,Math.PI*2)
+ctx.fill()
+
+log("Circle created")
+}
+
+function redraw(){
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+ctx.fillStyle = "skyblue"
+ctx.fillRect(0,0,canvas.width,canvas.height)
+
+ctx.fillStyle = currentCircle.color
+ctx.beginPath()
+ctx.arc(currentCircle.x,currentCircle.y,currentCircle.r,0,Math.PI*2)
+ctx.fill()
+}
+
+function moveCircle(x,y){
+currentCircle.x = x
+currentCircle.y = y
+
+redraw()
+
+log("Circle moved")
+}
+
+function sayText(text,x,y,size,color){
+ctx.fillStyle = color
+ctx.font = size + "px Arial"
+ctx.fillText(text,x,y)
+
+log("Text displayed")
+}
+
+function runCode(){
+clearConsole()
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+const code = editor.textContent
+
+try{
+eval(code)
+log("Program finished!")
+}catch(error){
+log("Oops! JavaScript got confused.")
+log(error.message)
+}
+}
+</script>
+
+</body>
+</html>
+
